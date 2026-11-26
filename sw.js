@@ -1,5 +1,5 @@
 // При обновлении файлов на сайте увеличьте номер версии, чтобы телефон подхватил изменения.
-const VERSION = 'samochuvstvie-v2';
+const VERSION = 'samochuvstvie-v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-512-maskable.png'];
 
 self.addEventListener('install', e => {

@@ -7,27 +7,29 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Самочувствие">
-<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121816" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#E6E2D6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#2A2725" media="(prefers-color-scheme: dark)">
 <title>Самочувствие</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <style>
 :root{
-  --bg:#F5F3EE; --card:#FFFFFF; --text:#1D2724; --muted:#6B7772; --line:#E4E1DA;
-  --accent:#2E7A6A; --accent-soft:#DCEDE8; --accent-text:#FFFFFF;
-  --chip:#EFEDE7; --danger:#B4473A; --warn:#B7791F;
-  --c-mood:#2E7A6A; --c-anxiety:#C8692B; --c-sleep:#5267B8; --c-energy:#B08A14; --c-libido:#A8457A;
-  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+  --bg:#E6E2D6; --card:#F5F2EA; --text:#2A2826; --muted:#625E56; --line:#D2CDBF;
+  --accent:#A4502F; --accent-soft:#F4D6C8; --btn:#F2A98B; --btn-ink:#2A2826;
+  --chip:#E3DED1; --good:#62660F; --danger:#A8434F; --warn:#B07A1E;
+  --c-mood:#62660F; --c-anxiety:#A8434F; --c-sleep:#3F5A66; --c-energy:#B07A1E; --c-libido:#8A4F7D;
+  --sel-ink:#FFFFFF;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#121816; --card:#1C2320; --text:#E6EBE8; --muted:#94A19B; --line:#2C3531;
-    --accent:#5DB5A2; --accent-soft:#21362F; --accent-text:#0E1513;
-    --chip:#26302C; --danger:#E07A6C; --warn:#E0B04A;
-    --c-mood:#5DB5A2; --c-anxiety:#E79058; --c-sleep:#8C9EE6; --c-energy:#D9B946; --c-libido:#D77BAE;
-    --shadow:none;
+    --bg:#2A2725; --card:#34302D; --text:#E6E2D6; --muted:#ADA79B; --line:#46413C;
+    --accent:#F2A98B; --accent-soft:#4A3A32; --btn:#F2A98B; --btn-ink:#2A2826;
+    --chip:#3D3834; --good:#C5C855; --danger:#F09AA2; --warn:#E2B35A;
+    --c-mood:#C5C855; --c-anxiety:#F09AA2; --c-sleep:#A9C3CC; --c-energy:#E2B35A; --c-libido:#D4A0C8;
+    --sel-ink:#2A2826;
+    --shadow:none; color-scheme:dark;
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -60,7 +62,7 @@ h2{font-size:17px;margin:0 0 10px}
 .taken{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:12px;background:var(--chip);border:0;width:100%;text-align:left}
 .taken .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;font-size:16px;font-weight:700;flex:none;color:transparent}
 .taken.on{background:var(--accent-soft)}
-.taken.on .box{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+.taken.on .box{background:var(--btn);border-color:var(--btn);color:var(--btn-ink)}
 
 /* scales */
 .metric{padding:12px 0;border-top:1px solid var(--line)}
@@ -70,20 +72,19 @@ h2{font-size:17px;margin:0 0 10px}
 .mhint{font-size:12px;color:var(--muted)}
 .scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 .scale button{height:40px;border:0;border-radius:9px;background:var(--chip);font-weight:600;font-size:15px;padding:0}
-.scale button.sel{background:var(--mc,var(--accent));color:#fff}
-@media (prefers-color-scheme: dark){.scale button.sel{color:#0E1513}}
+.scale button.sel{background:var(--mc,var(--accent));color:var(--sel-ink)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .seg button{height:40px;border:0;border-radius:10px;background:var(--chip);font-weight:600}
-.seg button.sel.n0{background:var(--accent);color:var(--accent-text)}
-.seg button.sel.n1{background:var(--warn);color:#fff}
-.seg button.sel.n2{background:var(--danger);color:#fff}
+.seg button.sel.n0{background:var(--good);color:var(--sel-ink)}
+.seg button.sel.n1{background:var(--warn);color:var(--sel-ink)}
+.seg button.sel.n2{background:var(--danger);color:var(--sel-ink)}
 textarea{width:100%;min-height:84px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;resize:vertical}
 .saved{font-size:13px;color:var(--muted);text-align:center;min-height:18px;margin-top:6px}
 .banner{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:12px 0}
 .banner b{display:block;margin-bottom:4px}
 
 /* buttons */
-.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;font-weight:600;background:var(--accent);color:var(--accent-text);text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;font-weight:600;background:var(--btn);color:var(--btn-ink);text-align:center}
 .btn.sec{background:var(--chip);color:var(--text)}
 .btn.danger{background:none;color:var(--danger);border:1px solid var(--line)}
 .btn+.btn{margin-top:8px}
@@ -102,7 +103,7 @@ input.in,select.in{width:100%;border:1px solid var(--line);background:var(--bg);
 .stat{background:var(--chip);border-radius:12px;padding:10px 12px}
 .stat .v{font-size:22px;font-weight:700}
 .stat .d{font-size:12px;font-weight:600}
-.up{color:var(--accent)} .down{color:var(--danger)} .flat{color:var(--muted)}
+.up{color:var(--good)} .down{color:var(--danger)} .flat{color:var(--muted)}
 .chart{margin:4px 0 14px}
 .chart svg{width:100%;height:auto;display:block}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:2px}
