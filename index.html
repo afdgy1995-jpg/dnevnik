@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Самочувствие">
+<meta name="theme-color" content="#F5F3EE" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121816" media="(prefers-color-scheme: dark)">
+<title>Самочувствие</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#F5F3EE; --card:#FFFFFF; --text:#1D2724; --muted:#6B7772; --line:#E4E1DA;
+  --accent:#2E7A6A; --accent-soft:#DCEDE8; --accent-text:#FFFFFF;
+  --chip:#EFEDE7; --danger:#B4473A; --warn:#B7791F;
+  --c-mood:#2E7A6A; --c-anxiety:#C8692B; --c-sleep:#5267B8; --c-energy:#B08A14; --c-libido:#A8457A;
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121816; --card:#1C2320; --text:#E6EBE8; --muted:#94A19B; --line:#2C3531;
+    --accent:#5DB5A2; --accent-soft:#21362F; --accent-text:#0E1513;
+    --chip:#26302C; --danger:#E07A6C; --warn:#E0B04A;
+    --c-mood:#5DB5A2; --c-anxiety:#E79058; --c-sleep:#8C9EE6; --c-energy:#D9B946; --c-libido:#D77BAE;
+    --shadow:none;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:12px 16px 24px}
+h1{font-size:28px;line-height:1.15;margin:10px 0 2px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 10px}
+.sub{color:var(--muted);font-size:15px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grow{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.hidden{display:none!important}
+
+/* day nav */
+.daynav{display:flex;align-items:center;gap:8px;margin-top:4px}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:0;background:var(--chip);display:grid;place-items:center;font-size:20px;line-height:1}
+.iconbtn:disabled{opacity:.35}
+.linkbtn{border:0;background:none;color:var(--accent);padding:6px 0;font-weight:600}
+
+/* dose card */
+.dose{display:flex;align-items:center;gap:14px}
+.dose .big{font-size:30px;font-weight:700;letter-spacing:-.02em}
+.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600}
+.taken{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px;border-radius:12px;background:var(--chip);border:0;width:100%;text-align:left}
+.taken .box{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);display:grid;place-items:center;font-size:16px;font-weight:700;flex:none;color:transparent}
+.taken.on{background:var(--accent-soft)}
+.taken.on .box{background:var(--accent);border-color:var(--accent);color:var(--accent-text)}
+
+/* scales */
+.metric{padding:12px 0;border-top:1px solid var(--line)}
+.metric:first-of-type{border-top:0;padding-top:2px}
+.mhead{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.mname{font-weight:600}
+.mhint{font-size:12px;color:var(--muted)}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.scale button{height:40px;border:0;border-radius:9px;background:var(--chip);font-weight:600;font-size:15px;padding:0}
+.scale button.sel{background:var(--mc,var(--accent));color:#fff}
+@media (prefers-color-scheme: dark){.scale button.sel{color:#0E1513}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{height:40px;border:0;border-radius:10px;background:var(--chip);font-weight:600}
+.seg button.sel.n0{background:var(--accent);color:var(--accent-text)}
+.seg button.sel.n1{background:var(--warn);color:#fff}
+.seg button.sel.n2{background:var(--danger);color:#fff}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;resize:vertical}
+.saved{font-size:13px;color:var(--muted);text-align:center;min-height:18px;margin-top:6px}
+.banner{background:var(--accent-soft);border-radius:14px;padding:14px 16px;margin:12px 0}
+.banner b{display:block;margin-bottom:4px}
+
+/* buttons */
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px 14px;font-weight:600;background:var(--accent);color:var(--accent-text);text-align:center}
+.btn.sec{background:var(--chip);color:var(--text)}
+.btn.danger{background:none;color:var(--danger);border:1px solid var(--line)}
+.btn+.btn{margin-top:8px}
+
+/* forms */
+label.f{display:block;margin:10px 0 4px;font-size:14px;color:var(--muted)}
+input.in,select.in{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;min-height:46px;-webkit-appearance:none;appearance:none}
+.sched{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.sched .lbl{grid-column:1/-1;font-size:13px;color:var(--muted);margin-top:8px}
+
+/* stats */
+.seg2{display:flex;background:var(--chip);border-radius:11px;padding:3px;margin:12px 0 0}
+.seg2 button{flex:1;border:0;background:none;padding:8px 4px;border-radius:9px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg2 button.sel{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:var(--chip);border-radius:12px;padding:10px 12px}
+.stat .v{font-size:22px;font-weight:700}
+.stat .d{font-size:12px;font-weight:600}
+.up{color:var(--accent)} .down{color:var(--danger)} .flat{color:var(--muted)}
+.chart{margin:4px 0 14px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:2px}
+.legend i{display:inline-block;width:14px;height:0;border-top:2px dashed var(--muted);vertical-align:middle;margin-right:4px}
+.list .item{display:flex;gap:10px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.list .item:first-child{border-top:0}
+.list .date{min-width:58px;font-weight:600}
+.list .vals{font-size:13px;color:var(--muted)}
+.list .note{font-size:13px;margin-top:2px}
+
+/* tabbar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+.tabbar button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--muted);padding:4px 0;font-weight:600}
+.tabbar button svg{width:26px;height:26px}
+.tabbar button.sel{color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<!-- ===== Сегодня ===== -->
+<section id="v-today" class="wrap">
+  <div class="sub" id="t-weekday"></div>
+  <div class="row between">
+    <h1 id="t-title">Сегодня</h1>
+    <div class="daynav">
+      <button class="iconbtn" id="t-prev" aria-label="Предыдущий день">‹</button>
+      <button class="iconbtn" id="t-next" aria-label="Следующий день">›</button>
+    </div>
+  </div>
+  <button class="linkbtn hidden" id="t-back">← Вернуться к сегодняшнему дню</button>
+
+  <div class="banner hidden" id="t-setup">
+    <b>С чего начать</b>
+    Укажите в настройках препарат, дату начала и схему приёма. До первой таблетки запишите исходное состояние, чтобы было с чем сравнивать.
+    <button class="btn" style="margin-top:12px" data-go="settings">Открыть настройки</button>
+  </div>
+
+  <div class="card hidden" id="t-dosecard">
+    <div class="dose">
+      <div>
+        <div class="muted small" id="t-dayno"></div>
+        <div class="big" id="t-dose"></div>
+      </div>
+      <div class="grow"></div>
+      <span class="pill hidden" id="t-next-dose"></span>
+    </div>
+    <button class="taken" id="t-taken"><span class="box">✓</span><span><b id="t-taken-label">Таблетка выпита</b><br><span class="small muted" id="t-drugname"></span></span></button>
+  </div>
+
+  <div class="card" id="t-form">
+    <h2 id="t-formtitle">Как вы сегодня?</h2>
+    <div id="t-metrics"></div>
+    <div class="metric">
+      <div class="mhead"><span class="mname">Тошнота</span></div>
+      <div class="seg" id="t-nausea">
+        <button data-v="0" class="n0">Нет</button><button data-v="1" class="n1">Лёгкая</button><button data-v="2" class="n2">Сильная</button>
+      </div>
+    </div>
+    <div class="metric">
+      <div class="mhead"><span class="mname">Заметки</span><span class="mhint">побочные эффекты, события дня</span></div>
+      <textarea id="t-note" placeholder="Например: болела голова, яркие сны, пропустил дозу"></textarea>
+    </div>
+    <div class="saved" id="t-saved"></div>
+  </div>
+  <button class="btn sec hidden" id="t-clear">Удалить запись за этот день</button>
+</section>
+
+<!-- ===== Динамика ===== -->
+<section id="v-stats" class="wrap hidden">
+  <h1>Динамика</h1>
+  <div class="sub" id="s-sub"></div>
+  <div class="seg2" id="s-range">
+    <button data-r="14" class="sel">14 дней</button><button data-r="30">30 дней</button><button data-r="0">Всё время</button>
+  </div>
+  <div class="card" id="s-avg"></div>
+  <div class="card" id="s-charts"></div>
+  <div class="card">
+    <h2>Сводка для врача или Claude</h2>
+    <div class="small muted" style="margin-bottom:12px">Текст с исходным состоянием, средними по неделям, побочными эффектами и всеми записями. Скопируйте его и вставьте в чат или покажите врачу.</div>
+    <button class="btn" id="s-copy">Скопировать сводку</button>
+    <button class="btn sec" id="s-share">Поделиться…</button>
+  </div>
+  <div class="card list" id="s-list"></div>
+</section>
+
+<!-- ===== Настройки ===== -->
+<section id="v-settings" class="wrap hidden">
+  <h1>Настройки</h1>
+  <div class="card">
+    <h2>Препарат и схема</h2>
+    <label class="f" for="o-drug">Название</label>
+    <input class="in" id="o-drug" placeholder="Как называется ваш препарат" autocomplete="off">
+    <label class="f" for="o-start">Дата первого приёма</label>
+    <input class="in" type="date" id="o-start">
+    <div class="sched" id="o-sched"></div>
+    <div class="small muted" style="margin-top:10px">Если какой-то этап не нужен, оставьте у него «дней» пустым — тогда эта доза будет до конца.</div>
+  </div>
+
+  <div class="card">
+    <h2>Исходное состояние</h2>
+    <div class="small muted" id="o-base-info" style="margin-bottom:12px"></div>
+    <button class="btn sec" id="o-base">Заполнить исходное состояние</button>
+  </div>
+
+  <div class="card">
+    <h2>Данные</h2>
+    <div class="small muted" style="margin-bottom:12px">Всё хранится только на этом телефоне. Делайте резервную копию в iCloud Drive: если удалить иконку, данные пропадут.<br><span id="o-backup-info"></span></div>
+    <button class="btn" id="o-backup">Сохранить копию</button>
+    <button class="btn sec" id="o-restore">Восстановить из копии</button>
+    <button class="btn sec" id="o-csv">Выгрузить в CSV</button>
+    <input type="file" id="o-file" accept="application/json,.json" class="hidden">
+  </div>
+
+  <div class="card">
+    <h2>Напоминание</h2>
+    <div class="small muted">Приложение с экрана «Домой» не умеет само присылать уведомления. Проще всего поставить повторяющееся напоминание в приложении «Напоминания»: «Заполнить дневник», каждый день в 21:00.</div>
+  </div>
+
+  <button class="btn danger" id="o-wipe">Удалить все данные</button>
+  <div class="small muted" style="text-align:center;margin-top:14px" id="o-ver"></div>
+</section>
+
+<nav class="tabbar">
+  <button data-tab="today" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>Сегодня</button>
+  <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 15l4.5-5 4 3.5L20 6"/></svg>Динамика</button>
+  <button data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Настройки</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const APP_VERSION = '1.0';
+const KEY = 'samochuvstvie_v1';
+
+const METRICS = [
+  {id:'mood',    name:'Настроение', hint:'1 — очень плохо, 10 — отлично', good:'up',   color:'--c-mood'},
+  {id:'anxiety', name:'Тревога',    hint:'1 — нет, 10 — очень сильная',   good:'down', color:'--c-anxiety'},
+  {id:'sleep',   name:'Сон',        hint:'1 — ужасно, 10 — отлично',      good:'up',   color:'--c-sleep'},
+  {id:'energy',  name:'Энергия',    hint:'1 — нет сил, 10 — бодрость',    good:'up',   color:'--c-energy'},
+  {id:'libido',  name:'Либидо',     hint:'1 — нет, 10 — как обычно',      good:'up',   color:'--c-libido'},
+];
+const NAUSEA = ['нет','лёгкая','сильная'];
+
+/* ---------- хранилище ---------- */
+function defaults(){
+  return {
+    settings:{drug:'', start:'', schedule:[{dose:10,days:10},{dose:15,days:10},{dose:20,days:null}], backupAt:null},
+    baseline:null,
+    entries:{}
+  };
+}
+let S;
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    S = raw ? JSON.parse(raw) : defaults();
+  }catch(e){ S = defaults(); }
+  const d = defaults();
+  S.settings = Object.assign(d.settings, S.settings||{});
+  S.entries = S.entries||{};
+  if(!Array.isArray(S.settings.schedule)||!S.settings.schedule.length) S.settings.schedule = d.settings.schedule;
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); return true; }
+  catch(e){ toast('Не удалось сохранить: '+e.message); return false; }
+}
+
+/* ---------- даты ---------- */
+const pad = n => String(n).padStart(2,'0');
+function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function parse(s){ const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); }
+function addDays(s,n){ const d=parse(s); d.setDate(d.getDate()+n); return iso(d); }
+function diffDays(a,b){ return Math.round((Date.UTC(...ymd(b))-Date.UTC(...ymd(a)))/864e5); }
+function ymd(s){ const [y,m,d]=s.split('-').map(Number); return [y,m-1,d]; }
+const today = () => iso(new Date());
+function ru(s){ const [y,m,d]=s.split('-'); return d+'.'+m+'.'+y; }
+function ruShort(s){ const [,m,d]=s.split('-'); return d+'.'+m; }
+function human(s){
+  return parse(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+}
+function weekday(s){
+  const w = parse(s).toLocaleDateString('ru-RU',{weekday:'long'});
+  return w.charAt(0).toUpperCase()+w.slice(1);
+}
+
+/* ---------- схема приёма ---------- */
+function dayNo(date){
+  if(!S.settings.start) return null;
+  const n = diffDays(S.settings.start, date)+1;
+  return n>=1 ? n : null;
+}
+function doseFor(n){
+  if(n==null) return null;
+  let acc = 0;
+  const sch = S.settings.schedule.filter(x=>x && x.dose);
+  for(const st of sch){
+    if(!st.days) return st.dose;
+    acc += st.days;
+    if(n<=acc) return st.dose;
+  }
+  return sch.length ? sch[sch.length-1].dose : null;
+}
+function fmtDose(d){ return d==null?'':(String(d).replace('.',','))+' мг'; }
+
+/* ---------- навигация ---------- */
+let tab = 'today', cur = today(), editBaseline = false, range = 14;
+function go(t){
+  tab = t;
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('v-'+t).classList.remove('hidden');
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.toggle('sel', b.dataset.tab===t));
+  if(t==='today') renderToday();
+  if(t==='stats') renderStats();
+  if(t==='settings') renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{ if(b.dataset.tab==='today'){ editBaseline=false; } go(b.dataset.tab); });
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+
+/* ---------- экран «Сегодня» ---------- */
+const $ = id => document.getElementById(id);
+function buildMetrics(){
+  $('t-metrics').innerHTML = METRICS.map(m=>`
+    <div class="metric" data-m="${m.id}">
+      <div class="mhead"><span class="mname">${m.name}</span><span class="mhint">${m.hint}</span></div>
+      <div class="scale" style="--mc:var(${m.color})">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-v="${v}">${v}</button>`).join('')}</div>
+    </div>`).join('');
+  $('t-metrics').querySelectorAll('.metric').forEach(el=>{
+    const id = el.dataset.m;
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const e = target(true);
+      const v = Number(b.dataset.v);
+      e[id] = e[id]===v ? null : v;
+      commit(); renderForm();
+    });
+  });
+  $('t-nausea').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const e = target(true); const v = Number(b.dataset.v);
+    e.nausea = e.nausea===v ? null : v; commit(); renderForm();
+  });
+  let tmr;
+  $('t-note').oninput = ()=>{
+    clearTimeout(tmr);
+    tmr = setTimeout(()=>{ const e=target(true); e.note=$('t-note').value; commit(); updateClearBtn(); },400);
+  };
+  $('t-note').onblur = ()=>{ clearTimeout(tmr); const e=target(true); if((e.note||'')!==$('t-note').value){ e.note=$('t-note').value; commit(); updateClearBtn(); } };
+}
+function target(create){
+  if(editBaseline){
+    if(!S.baseline && create) S.baseline = {date:today()};
+    return S.baseline;
+  }
+  if(!S.entries[cur] && create) S.entries[cur] = {};
+  return S.entries[cur];
+}
+function isEmpty(e){
+  if(!e) return true;
+  return !METRICS.some(m=>e[m.id]!=null) && e.nausea==null && !e.taken && !(e.note||'').trim();
+}
+function commit(){
+  if(!editBaseline && isEmpty(S.entries[cur])) delete S.entries[cur];
+  const e = target(false);
+  if(e) e.ts = Date.now();
+  if(save()){
+    const t = new Date();
+    $('t-saved').textContent = 'Сохранено в '+pad(t.getHours())+':'+pad(t.getMinutes());
+  }
+}
+function renderToday(){
+  const isToday = cur===today();
+  $('t-back').classList.toggle('hidden', isToday || editBaseline);
+  $('t-prev').disabled = editBaseline;
+  $('t-next').disabled = editBaseline || cur>=today();
+  $('t-saved').textContent = '';
+  if(editBaseline){
+    $('t-weekday').textContent = 'Отметьте, как вы себя чувствуете до начала приёма';
+    $('t-title').textContent = 'Исходное состояние';
+    $('t-formtitle').textContent = 'Как вы сейчас, до начала?';
+    $('t-setup').classList.add('hidden');
+    $('t-dosecard').classList.add('hidden');
+    $('t-clear').textContent = 'Удалить исходное состояние';
+  } else {
+    $('t-weekday').textContent = weekday(cur);
+    $('t-title').textContent = isToday ? 'Сегодня' : human(cur);
+    $('t-formtitle').textContent = isToday ? 'Как вы сегодня?' : 'Как вы были в этот день?';
+    $('t-clear').textContent = 'Удалить запись за этот день';
+    const n = dayNo(cur);
+    const needSetup = !S.settings.start;
+    $('t-setup').classList.toggle('hidden', !needSetup);
+    if(n){
+      $('t-dosecard').classList.remove('hidden');
+      const d = doseFor(n);
+      $('t-dayno').textContent = 'День '+n+' приёма';
+      $('t-dose').textContent = fmtDose(d);
+      const nd = doseFor(n+1);
+      const nx = $('t-next-dose');
+      if(nd!=null && nd!==d){ nx.textContent = (isToday?'С завтра ':'Со след. дня ')+fmtDose(nd); nx.classList.remove('hidden'); }
+      else nx.classList.add('hidden');
+      $('t-drugname').textContent = (S.settings.drug ? S.settings.drug+', ' : '')+'утром';
+    } else {
+      $('t-dosecard').classList.add('hidden');
+    }
+  }
+  renderForm();
+}
+function renderForm(){
+  const e = target(false) || {};
+  $('t-metrics').querySelectorAll('.metric').forEach(el=>{
+    const v = e[el.dataset.m];
+    el.querySelectorAll('button').forEach(b=>b.classList.toggle('sel', Number(b.dataset.v)===v));
+  });
+  $('t-nausea').querySelectorAll('button').forEach(b=>b.classList.toggle('sel', Number(b.dataset.v)===e.nausea));
+  if(document.activeElement!==$('t-note')) $('t-note').value = e.note||'';
+  const tk = $('t-taken');
+  tk.classList.toggle('on', !!e.taken);
+  $('t-taken-label').textContent = e.taken ? 'Таблетка выпита' : 'Отметить: таблетка выпита';
+  updateClearBtn();
+}
+function updateClearBtn(){
+  const e = target(false);
+  $('t-clear').classList.toggle('hidden', editBaseline ? !S.baseline : isEmpty(e));
+}
+$('t-taken').onclick = ()=>{ const e=target(true); e.taken=!e.taken; commit(); renderForm(); };
+$('t-prev').onclick = ()=>{ cur = addDays(cur,-1); renderToday(); };
+$('t-next').onclick = ()=>{ if(cur<today()){ cur = addDays(cur,1); renderToday(); } };
+$('t-back').onclick = ()=>{ cur = today(); renderToday(); };
+$('t-clear').onclick = ()=>{
+  if(editBaseline){
+    if(!confirm('Удалить исходное состояние?')) return;
+    S.baseline = null; save(); editBaseline=false; go('settings'); return;
+  }
+  if(!confirm('Удалить запись за '+ru(cur)+'?')) return;
+  delete S.entries[cur]; save(); renderToday(); toast('Запись удалена');
+};
+
+/* ---------- статистика ---------- */
+function entriesSorted(){ return Object.keys(S.entries).sort().map(k=>({date:k, ...S.entries[k]})); }
+function avg(list,id){ const v=list.map(e=>e[id]).filter(x=>x!=null); return v.length? v.reduce((a,b)=>a+b,0)/v.length : null; }
+const f1 = x => x==null ? '—' : (Math.round(x*10)/10).toString().replace('.',',');
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function renderStats(){
+  const all = entriesSorted();
+  const t = today();
+  const n = dayNo(t);
+  $('s-sub').textContent = n ? (S.settings.drug? S.settings.drug+' · ':'')+'день '+n+' · сейчас '+fmtDose(doseFor(n)) : 'Записей: '+all.length;
+  document.querySelectorAll('#s-range button').forEach(b=>b.classList.toggle('sel', Number(b.dataset.r)===range));
+
+  // средние: последние 7 дней vs предыдущие 7 vs исходно
+  const last7 = all.filter(e=>e.date>addDays(t,-7) && e.date<=t);
+  const prev7 = all.filter(e=>e.date>addDays(t,-14) && e.date<=addDays(t,-7));
+  const B = S.baseline;
+  let h = `<h2>Последние 7 дней</h2>`;
+  if(!last7.length){
+    h += `<div class="small muted">За последнюю неделю записей нет.</div>`;
+  } else {
+    h += `<div class="stats">`+METRICS.map(m=>{
+      const a = avg(last7,m.id);
+      const cmp = B && B[m.id]!=null ? B[m.id] : avg(prev7,m.id);
+      const cmpLabel = B && B[m.id]!=null ? 'к исходному' : 'к прошлой неделе';
+      let d = '';
+      if(a!=null && cmp!=null){
+        const delta = a-cmp;
+        const better = m.good==='up' ? delta>0.25 : delta<-0.25;
+        const worse  = m.good==='up' ? delta<-0.25 : delta>0.25;
+        const cls = better?'up':worse?'down':'flat';
+        d = `<div class="d ${cls}">${delta>0?'+':delta<0?'−':''}${f1(Math.abs(delta))} ${cmpLabel}</div>`;
+      }
+      return `<div class="stat"><div class="small muted">${m.name}</div><div class="v" style="color:var(${m.color})">${f1(a)}</div>${d}</div>`;
+    }).join('');
+    const nz = last7.filter(e=>e.nausea>0).length;
+    const missed = countMissed(addDays(t,-6), t);
+    h += `<div class="stat"><div class="small muted">Тошнота / пропуски</div><div class="v">${nz} <span class="small muted">дн.</span> / ${missed==null?'—':missed}</div><div class="d flat">за 7 дней</div></div>`;
+    h += `</div>`;
+  }
+  if(!B) h += `<div class="small muted" style="margin-top:10px">Заполните исходное состояние в настройках — тогда здесь будет сравнение с тем, что было до начала.</div>`;
+  $('s-avg').innerHTML = h;
+
+  // графики
+  const from = range ? addDays(t,-(range-1)) : (all.length ? (S.settings.start && S.settings.start<all[0].date ? S.settings.start : all[0].date) : t);
+  const days = Math.max(1, diffDays(from,t)+1);
+  let c = `<h2>Графики</h2>`;
+  if(!all.length){ c += `<div class="small muted">Пока нет записей. Заполняйте дневник каждый вечер — здесь появятся графики.</div>`; }
+  else {
+    c += METRICS.map(m=>chart(m, from, days)).join('');
+    c += `<div class="legend"><span><i></i>исходное состояние</span><span><i style="border-top:1px solid var(--muted)"></i>смена дозы</span></div>`;
+  }
+  $('s-charts').innerHTML = c;
+
+  // список
+  const rev = all.slice().reverse();
+  $('s-list').innerHTML = `<h2>Записи</h2>` + (rev.length ? rev.map(e=>{
+    const vals = METRICS.filter(m=>e[m.id]!=null).map(m=>m.name.slice(0,4)+'. '+e[m.id]).join(' · ');
+    const nz = e.nausea>0 ? ' · тошнота '+NAUSEA[e.nausea] : '';
+    const n = dayNo(e.date);
+    return `<button class="item" data-d="${e.date}"><div class="date">${ruShort(e.date)}${n?`<div class="small muted">д. ${n}</div>`:''}</div><div class="grow"><div class="vals">${vals||'—'}${nz}${e.taken?' · ✓':''}</div>${e.note?`<div class="note">${esc(e.note)}</div>`:''}</div></button>`;
+  }).join('') : `<div class="small muted">Записей пока нет.</div>`);
+  $('s-list').querySelectorAll('.item').forEach(b=>b.onclick=()=>{ cur=b.dataset.d; editBaseline=false; go('today'); });
+}
+function countMissed(a,b){
+  if(!S.settings.start) return null;
+  let m=0;
+  for(let d=a; d<=b; d=addDays(d,1)){
+    if(d<S.settings.start) continue;
+    if(d===today()) continue; // сегодня ещё не вечер
+    const e=S.entries[d];
+    if(e && !e.taken) m++;
+  }
+  return m;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function chart(m, from, days){
+  const W=340, H=112, L=22, R=6, T=8, Bm=18;
+  const iw=W-L-R, ih=H-T-Bm;
+  const x = i => L + (days===1 ? iw/2 : i*iw/(days-1));
+  const y = v => T + ih - (v-1)*ih/9;
+  const col = css(m.color), line = css('--line'), muted = css('--muted');
+  let g = '';
+  [1,5,10].forEach(v=>{ g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${line}" stroke-width="1"/><text x="${L-5}" y="${y(v)+4}" font-size="10" text-anchor="end" fill="${muted}">${v}</text>`; });
+  // смены дозы
+  if(S.settings.start){
+    for(let i=1;i<days;i++){
+      const d = addDays(from,i), n=dayNo(d);
+      if(n && n>1 && doseFor(n)!==doseFor(n-1)){
+        g += `<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+ih}" stroke="${muted}" stroke-width="1" opacity=".6"/><text x="${x(i)+3}" y="${T+9}" font-size="9" fill="${muted}">${doseFor(n)}</text>`;
+      }
+    }
+  }
+  // исходное
+  if(S.baseline && S.baseline[m.id]!=null){
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(S.baseline[m.id])}" y2="${y(S.baseline[m.id])}" stroke="${col}" stroke-width="1.5" stroke-dasharray="4 4" opacity=".55"/>`;
+  }
+  // линия
+  let path='', dots='', seg=[];
+  for(let i=0;i<days;i++){
+    const d = addDays(from,i), e = S.entries[d];
+    const v = e ? e[m.id] : null;
+    if(v!=null){ seg.push([x(i),y(v)]); dots += `<circle cx="${x(i)}" cy="${y(v)}" r="${days>45?1.6:2.6}" fill="${col}"/>`; }
+    else if(seg.length){ path += segPath(seg); seg=[]; }
+  }
+  if(seg.length) path += segPath(seg);
+  // подписи дат
+  const lbl = [0, days-1]; if(days>8) lbl.splice(1,0,Math.floor((days-1)/2));
+  lbl.forEach((i,k)=>{ const anchor = k===0?'start':k===lbl.length-1?'end':'middle'; g += `<text x="${x(i)}" y="${H-4}" font-size="10" text-anchor="${anchor}" fill="${muted}">${ruShort(addDays(from,i))}</text>`; });
+  return `<div class="chart"><div class="row between"><span class="mname">${m.name}</span><span class="small muted">${m.good==='down'?'ниже — лучше':'выше — лучше'}</span></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${m.name}">${g}<path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}</svg></div>`;
+}
+function segPath(p){ return 'M'+p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L'); }
+document.querySelectorAll('#s-range button').forEach(b=>b.onclick=()=>{ range=Number(b.dataset.r); renderStats(); });
+
+/* ---------- сводка ---------- */
+function summary(){
+  const all = entriesSorted();
+  const t = today(), n = dayNo(t);
+  const L = [];
+  L.push('Дневник самочувствия'+(S.settings.drug?' — '+S.settings.drug:''));
+  if(S.settings.start){
+    const sch = S.settings.schedule.filter(x=>x&&x.dose).map(x=>x.dose+' мг'+(x.days?' × '+x.days+' дн.':' дальше')).join(', ');
+    L.push('Начало приёма: '+ru(S.settings.start)+(n?' · сегодня день '+n+', доза '+fmtDose(doseFor(n)):'')+'. Схема: '+sch+'.');
+  }
+  L.push('Шкалы 1–10. Тревога: чем ниже, тем лучше; остальное: чем выше, тем лучше.');
+  L.push('');
+  const B = S.baseline;
+  if(B) L.push('Исходно (до начала, '+ru(B.date||t)+'): '+METRICS.map(m=>m.name.toLowerCase()+' '+(B[m.id]??'—')).join(', ')+(B.nausea!=null?', тошнота '+NAUSEA[B.nausea]:'')+(B.note?'. Заметка: '+B.note:''));
+  else L.push('Исходное состояние не заполнено.');
+  // по неделям приёма
+  if(S.settings.start && all.length){
+    L.push(''); L.push('Средние по неделям приёма:');
+    const lastN = dayNo(all[all.length-1].date)||0;
+    for(let w=0; w*7<lastN; w++){
+      const a=addDays(S.settings.start,w*7), b=addDays(S.settings.start,w*7+6);
+      const wk = all.filter(e=>e.date>=a && e.date<=b);
+      if(!wk.length) continue;
+      const nz = wk.filter(e=>e.nausea>0).length;
+      const doses = [...new Set(wk.map(e=>doseFor(dayNo(e.date))).filter(x=>x!=null))].join('→');
+      L.push('Неделя '+(w+1)+' ('+ruShort(a)+'–'+ruShort(b)+', '+doses+' мг, записей '+wk.length+'): '+METRICS.map(m=>m.name.toLowerCase()+' '+f1(avg(wk,m.id))).join(', ')+'; тошнота '+nz+' дн.');
+    }
+  }
+  const missed = S.settings.start ? countMissed(S.settings.start, t) : null;
+  if(missed) { L.push(''); L.push('Дней без отметки о приёме таблетки (среди заполненных): '+missed); }
+  L.push(''); L.push('Записи по дням:');
+  all.forEach(e=>{
+    const nn = dayNo(e.date);
+    const vals = METRICS.map(m=>m.name.slice(0,1)+(e[m.id]??'–')).join(' ');
+    L.push(ruShort(e.date)+(nn?' (д.'+nn+', '+fmtDose(doseFor(nn))+')':'')+': '+vals+(e.nausea!=null?', тошн. '+NAUSEA[e.nausea]:'')+(e.taken?', выпита':(nn?', приём не отмечен':''))+(e.note?' — '+e.note.replace(/\s+/g,' ').trim():''));
+  });
+  L.push(''); L.push('Обозначения: Н — настроение, Т — тревога, С — сон, Э — энергия, Л — либидо.');
+  return L.join('\n');
+}
+$('s-copy').onclick = async ()=>{
+  const txt = summary();
+  try{ await navigator.clipboard.writeText(txt); toast('Сводка скопирована'); }
+  catch(e){ fallbackCopy(txt); }
+};
+$('s-share').onclick = async ()=>{
+  const txt = summary();
+  if(navigator.share){ try{ await navigator.share({title:'Дневник самочувствия', text:txt}); }catch(e){} }
+  else fallbackCopy(txt);
+};
+function fallbackCopy(txt){
+  const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); toast('Сводка скопирована'); }catch(e){ toast('Не удалось скопировать'); }
+  ta.remove();
+}
+
+/* ---------- настройки ---------- */
+function renderSettings(){
+  $('o-drug').value = S.settings.drug||'';
+  $('o-start').value = S.settings.start||'';
+  const sch = S.settings.schedule;
+  while(sch.length<3) sch.push({dose:null,days:null});
+  $('o-sched').innerHTML = sch.slice(0,3).map((st,i)=>`
+    <div class="lbl">Этап ${i+1}</div>
+    <div><label class="f" style="margin-top:0">Доза, мг</label><input class="in" inputmode="decimal" data-i="${i}" data-k="dose" value="${st.dose??''}"></div>
+    <div><label class="f" style="margin-top:0">Дней</label><input class="in" inputmode="numeric" data-i="${i}" data-k="days" value="${st.days??''}" placeholder="до конца"></div>`).join('');
+  $('o-sched').querySelectorAll('input').forEach(inp=>inp.onchange=()=>{
+    const v = inp.value.trim().replace(',','.');
+    const num = v==='' ? null : Number(v);
+    S.settings.schedule[inp.dataset.i][inp.dataset.k] = (num==null||isNaN(num)||num<=0) ? null : num;
+    save(); toast('Схема сохранена');
+  });
+  const B = S.baseline;
+  $('o-base-info').textContent = B ? 'Заполнено '+ru(B.date||today())+': '+METRICS.filter(m=>B[m.id]!=null).map(m=>m.name.toLowerCase()+' '+B[m.id]).join(', ') : 'Отметьте самочувствие до первой таблетки, чтобы потом видеть, что изменилось.';
+  $('o-base').textContent = B ? 'Изменить исходное состояние' : 'Заполнить исходное состояние';
+  $('o-backup-info').textContent = S.settings.backupAt ? 'Последняя копия: '+ru(S.settings.backupAt)+'.' : 'Копия ещё не сохранялась.';
+  $('o-ver').textContent = 'Самочувствие, версия '+APP_VERSION;
+}
+$('o-drug').onchange = ()=>{ S.settings.drug=$('o-drug').value.trim(); save(); toast('Сохранено'); };
+$('o-start').onchange = ()=>{ S.settings.start=$('o-start').value||''; save(); toast('Дата начала сохранена'); };
+$('o-base').onclick = ()=>{ editBaseline=true; go('today'); document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('sel')); };
+
+$('o-backup').onclick = async ()=>{
+  const data = JSON.stringify({app:'samochuvstvie', version:1, savedAt:new Date().toISOString(), data:S}, null, 1);
+  const name = 'samochuvstvie-'+today()+'.json';
+  const file = new File([data], name, {type:'application/json'});
+  let ok=false;
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:name}); ok=true; }catch(e){ if(e.name==='AbortError') return; }
+  }
+  if(!ok){
+    const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  S.settings.backupAt = today(); save(); renderSettings(); toast('Копия готова');
+};
+$('o-restore').onclick = ()=>$('o-file').click();
+$('o-file').onchange = async ()=>{
+  const f = $('o-file').files[0]; $('o-file').value='';
+  if(!f) return;
+  try{
+    const j = JSON.parse(await f.text());
+    if(j.app!=='samochuvstvie' || !j.data || !j.data.entries) throw new Error('это не копия дневника');
+    const cnt = Object.keys(j.data.entries).length;
+    if(!confirm('Восстановить копию от '+ru(String(j.savedAt||'').slice(0,10)||today())+' ('+cnt+' записей)? Текущие данные будут заменены.')) return;
+    localStorage.setItem(KEY, JSON.stringify(j.data)); load();
+    toast('Данные восстановлены'); go('today');
+  }catch(e){ toast('Не удалось открыть файл: '+e.message); }
+};
+$('o-csv').onclick = ()=>{
+  const rows = [['Дата','День','Доза мг',...METRICS.map(m=>m.name),'Тошнота','Таблетка выпита','Заметки']];
+  if(S.baseline){ const B=S.baseline; rows.push([ru(B.date||today()),'исходно','',...METRICS.map(m=>B[m.id]??''),B.nausea!=null?NAUSEA[B.nausea]:'','',B.note||'']); }
+  entriesSorted().forEach(e=>{ const n=dayNo(e.date); rows.push([ru(e.date), n??'', n?doseFor(n):'', ...METRICS.map(m=>e[m.id]??''), e.nausea!=null?NAUSEA[e.nausea]:'', e.taken?'да':'', e.note||'']); });
+  const csv = '﻿'+rows.map(r=>r.map(c=>{ c=String(c); return /[;"\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c; }).join(';')).join('\n');
+  const file = new File([csv], 'samochuvstvie-'+today()+'.csv', {type:'text/csv'});
+  if(navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file]}).catch(()=>{}); }
+  else { const a=document.createElement('a'); a.href=URL.createObjectURL(file); a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); }
+};
+$('o-wipe').onclick = ()=>{
+  if(!confirm('Удалить все записи, исходное состояние и настройки? Это нельзя отменить.')) return;
+  if(!confirm('Точно удалить? Если нужна копия, сначала нажмите «Сохранить копию».')) return;
+  S = defaults(); save(); toast('Данные удалены'); go('today');
+};
+
+/* ---------- прочее ---------- */
+let tt;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2200); }
+
+// напомнить о резервной копии раз в месяц
+function backupNag(){
+  const cnt = Object.keys(S.entries).length;
+  if(cnt<7) return;
+  const last = S.settings.backupAt;
+  if(!last || diffDays(last, today())>30) setTimeout(()=>toast('Давно не было резервной копии — сохраните её в настройках'), 1200);
+}
+
+// если приложение было открыто вчера, а сегодня вернулись — показать сегодняшний день
+let lastToday = today();
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState==='visible' && tab==='today' && !editBaseline && cur!==today() && lastToday!==today()){ cur=today(); renderToday(); }
+  lastToday = today();
+});
+
+load(); buildMetrics(); go('today'); backupNag();
+if('serviceWorker' in navigator){ window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+</script>
+</body>
+</html>
